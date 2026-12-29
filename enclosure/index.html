@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enclosure</title>
+<meta name="description" content="Play one family of English smallholders through the age of enclosure, c. 1540 to the 1630s. Twenty-three neighbouring families live through the same events beside you.">
+<meta property="og:title" content="Enclosure">
+<meta property="og:description" content="Play one family of English smallholders through the age of enclosure, c. 1540 to the 1630s. Twenty-three neighbouring families live through the same events beside you.">
+<meta property="og:url" content="https://henrys.now/enclosure/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE everyday teaching game: plain words, a little wry, never cute
+   IDEA your holding is a sheet of paper on the village's green table; selling land tears a quarter off it
+   PICTURE the land sheet you draw on, hedged when enclosed, torn as it is sold, with the village map beside it
+   COLOUR hedge-green table, vellum sheets, iron-gall ink, sealing-wax red for loss, wheat gold
+   TYPE IM Fell English for titles + Alegreya for reading
+   LAYOUT laptop: one screen, story card left, land and village pinned right; phone: timeline, land, card, village */
+:root{color-scheme:dark;--table:#1f3a29;--table2:#2a4a35;--deep:#18301f;--vellum:#f4ecd6;--vellum2:#e8dbb7;--ink:#2b2219;--soft:#e9ecdc;--dim:#b4c2aa;--wax:#c8432c;--gold:#d9a826;--leaf:#4f7d3a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--table);color:var(--soft);font:17px/1.55 Alegreya,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px 22px;padding:8px max(1.6vw,14px);border-bottom:1px solid #345a40}
+.top h1{font-size:30px;flex:none}
+.top .sub{color:var(--dim);font-size:15px;line-height:1.35;flex:1 1 auto;margin:0}
+.top .sub[hidden]{display:none}
+.tl[hidden]{display:none}
+.tl{display:flex;flex:1 1 420px;list-style:none;margin:0;padding:0;gap:4px;overflow-x:auto}
+.tl li{flex:1 0 auto;min-width:52px;text-align:center;font-size:13px;color:var(--dim);padding-top:16px;position:relative;white-space:nowrap}
+.tl li::before{content:"";position:absolute;top:4px;left:0;right:0;height:3px;background:#3f6249;border-radius:2px}
+.tl li.done::before{background:var(--dim)}
+.tl li.now{color:var(--soft);font-weight:700}
+.tl li.now::before{background:var(--gold);height:5px;top:3px}
+.ghostbtn{background:transparent;color:var(--soft);border:1px solid #5d7a63;border-radius:4px;min-height:36px;padding:0 12px;margin-left:auto;flex:none;font-size:15px}
+@media (pointer:coarse){.ghostbtn{min-height:44px}}
+@media(max-width:700px){.top{flex-wrap:wrap}}
+.ghostbtn:hover{border-color:var(--soft)}
+</style>
+<header class="top">
+  <h1>Enclosure</h1>
+  <p class="sub" id="sub">Play one family of English smallholders through the age of enclosure, c. 1540 to the 1630s. Twenty-three neighbouring families live through the same events beside you.</p>
+  <ol class="tl" id="timeline" aria-label="Timeline"></ol>
+  <button class="ghostbtn" id="restart" type="button">Start over</button>
+</header>
+
+<style>
+.play{display:grid;grid-template-columns:minmax(340px,.7fr) minmax(0,1.3fr);gap:clamp(16px,2vw,28px);padding:16px max(2.5vw,16px) 24px;max-width:1500px;margin:0 auto;align-items:start}
+.left{display:grid;gap:12px}
+.board{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:grid;gap:10px;align-content:start;scrollbar-width:thin}
+.landbox{position:relative}
+#land{display:block;width:100%;height:auto;max-height:calc(100vh - 110px);margin:0 auto;touch-action:manipulation;background:var(--deep);border-radius:6px}
+.cell.chg .hl{animation:chg 1.8s ease}
+@keyframes chg{0%{stroke:#d9a826;stroke-width:7}100%{stroke:rgba(217,168,38,0);stroke-width:7}}
+#land.drawing{touch-action:none;cursor:crosshair}
+.tile{transition:transform .9s cubic-bezier(.5,0,.7,.4),opacity .9s;transform-box:fill-box;transform-origin:20% 10%}
+.tile.tear{transform:translate(40px,-60px) rotate(-14deg);opacity:0}
+.tile.pick{cursor:pointer}
+.tile.pick .pg{stroke:var(--wax);stroke-width:3;stroke-dasharray:8 6;animation:march 1s linear infinite}
+.tile.pick:hover .pp,.tile.pick:focus .pp{fill:#fff6e0}
+@keyframes march{to{stroke-dashoffset:-14}}
+#land text{font-family:Alegreya,Georgia,serif}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--table2);padding:8px 10px;border-radius:6px}
+.tools[hidden]{display:none}
+.tools .lbl{color:var(--dim);font-size:15px;margin-right:2px}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0;background:var(--c)}
+.sw[aria-pressed=true]{border-color:var(--vellum);box-shadow:0 0 0 2px var(--ink) inset}
+.stb{width:44px;height:44px;border-radius:6px;border:2px solid transparent;background:var(--vellum);padding:4px}
+.stb svg{width:100%;height:100%;display:block}
+.stb[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--ink) inset}
+.tb{min-height:44px;padding:0 14px;border-radius:4px;border:1px solid #5d7a63;background:transparent;color:var(--soft)}
+@media(max-width:1000px){.play{grid-template-columns:minmax(0,1fr)}.board{position:static;max-height:none;overflow:visible}#land{max-height:none}}
+</style>
+
+<style>
+.card{background:var(--vellum);color:var(--ink);border-radius:4px;padding:clamp(18px,2.2vw,28px);box-shadow:0 2px 0 #c9b98f,0 10px 24px rgba(0,0,0,.25)}
+.card .era{font-style:italic;color:#6d5f48;margin:0 0 4px}
+.card h2{font-size:clamp(30px,3vw,38px);margin-bottom:12px}
+.card h3{font-size:24px;margin:14px 0 4px}
+.card p{margin:0 0 12px}
+.story{cursor:default}
+.story.typing{cursor:pointer}
+.w{opacity:0;animation:wIn .5s ease forwards}
+.fb{opacity:0;animation:wIn .8s ease forwards}
+@keyframes wIn{to{opacity:1}}
+.story.done .w,.story.done .fb{animation:none;opacity:1}
+.hid{display:none}
+.more{color:#6d5f48;font-style:italic;font-size:15px;margin:2px 0 0;opacity:0}
+.more.on{animation:wIn .5s ease .55s forwards}
+.more::after{content:" \25B8"}
+.story.typing,.story.typing~.more{cursor:pointer}
+@media (prefers-reduced-motion:reduce){.more.on{opacity:1}}
+.controls{transition:opacity .45s ease}
+.controls.wait{opacity:0;visibility:hidden}
+.skip{font-size:14px;color:#6d5f48;margin:0;font-style:italic}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{min-height:44px;padding:8px 18px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:var(--vellum);font-weight:600}
+.btn:hover{background:#4a3b2c;border-color:#4a3b2c}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.alt:hover{background:var(--vellum2)}
+.btn.wax{background:var(--wax);border-color:var(--wax)}
+.btn:disabled{opacity:.5;cursor:default}
+.trade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:4px 0 12px}
+.trade div{border-top:2px solid var(--ink);padding-top:6px;font-size:16px}
+.trade b{display:block;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:20px}
+.why{border-left:4px solid var(--gold);background:#efe2bd;padding:10px 12px;font-size:16px;margin:4px 0 12px}
+.do{font-weight:600;color:var(--wax)}
+.field{display:grid;gap:4px;margin:8px 0 4px;font-weight:600}
+.field input,.card textarea{font:inherit;font-size:17px;padding:10px 12px;border:1px solid #9c8b66;border-radius:4px;background:#fffaf0;color:var(--ink);width:100%;max-width:22em}
+.card textarea{max-width:none;min-height:110px;font-weight:400}
+.stats{display:grid;gap:8px;margin:8px 0 16px}
+.stat{display:grid;grid-template-columns:10.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:16px}
+.stat .bar{height:16px;background:#e2d3ab;border-radius:2px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--c)}
+.stat span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.die{display:inline-grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:56px;height:56px;padding:8px;gap:3px;background:#fffaf0;border:2px solid var(--ink);border-radius:11px;flex:none}
+.die i{border-radius:50%}
+.die i.on{background:var(--ink)}
+.die.spin{transform:rotate(14deg)}
+.rollrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 12px}
+.odds{border-collapse:collapse;width:100%;font-size:16px;margin:4px 0 12px}
+.odds td{padding:7px 8px;border-top:1px solid #d8c9a0;vertical-align:top}
+.odds td:first-child{white-space:nowrap;font-weight:700;width:3.4em;font-variant-numeric:tabular-nums}
+.odds tr.hit td{background:var(--gold)}
+.newsN{display:none}
+.vnews{font-size:15px;line-height:1.4;color:var(--soft);border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:0;flex:none}
+.vnews:empty{display:none}
+.legend{font-size:13px;color:var(--dim);margin:0;line-height:1.35}
+.newsN h3{font-size:22px}
+.newsN ul{margin:6px 0 0;padding-left:20px;font-size:16px}
+.hhbar{display:flex;align-items:center;gap:12px;background:var(--table2);border-radius:6px;padding:8px 14px;font-size:16px}
+.hhbar svg{flex:none;width:132px;height:30px}
+.hhbar b{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:20px;display:block;line-height:1.1}
+.hhbar span{color:var(--dim)}
+.chron{background:var(--table2);border-radius:6px;padding:4px 14px}
+.chron summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-family:"IM Fell English",Georgia,serif;font-size:20px}
+.chron ol{margin:0 0 10px;padding-left:20px;font-size:16px}
+.chron li{margin-bottom:4px}
+.chron em{color:var(--dim)}
+@media(max-width:1000px){.board .vnews{display:none}.newsN{display:block;border-top:1px solid #cdbd93;margin-top:14px;padding-top:10px}}
+@media(max-width:520px){.trade{grid-template-columns:minmax(0,1fr)}.stat{grid-template-columns:8em minmax(0,1fr) 2.2em}}
+</style>
+
+<style>
+.village{background:var(--deep);border-radius:6px;padding:10px 12px;display:grid;gap:8px}
+.vhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.vhead h2{font-size:24px}
+.ralph{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:15px;color:var(--dim)}
+.ralph b{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:19px;color:var(--soft)}
+.vnews{font-size:15px;color:var(--soft);border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:0}
+.vnews:empty{display:none}
+.vgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.hh{background:var(--table2);border-radius:5px;padding:4px 7px;border:2px solid transparent}
+.hh.me{border-color:var(--gold)}
+.hh.gone{background:transparent;border:1px dashed #4d6a55;color:var(--dim)}
+.hh.lab{background:#203628;border:1px solid #4d6a55}
+.hh.chg{animation:chg 1.6s ease}
+@keyframes chg{0%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
+.hh .n{font-weight:700;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.hh .s{font-size:13px;color:var(--dim);line-height:1.2}
+.qs{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
+.qs i{width:10px;height:10px;border-radius:2px;background:hsl(var(--h) 45% 62%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.qs i.c{outline:2px solid var(--gold);outline-offset:-2px}
+.qs i.l{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.38) 0 2px,transparent 2px 5px)}
+.legend{font-size:13px;color:var(--dim);margin:0;line-height:1.35;flex-basis:100%}
+@media(max-width:700px){.tl{order:3;flex-basis:100%}}
+@media(max-width:700px){.vgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:440px){.vgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.mapwrap{position:relative}
+.foot{color:var(--dim);font-size:14px;padding:8px max(2.5vw,16px) 24px;margin:0}
+/* laptop and desktop: one screen, nothing on the page scrolls but the story */
+@media (min-width:1001px) and (min-height:540px){
+  html,body{height:100%}
+  body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+  .play{max-width:none;margin:0;height:100%;min-height:0;align-items:stretch;padding:12px max(1.6vw,14px) 4px;grid-template-columns:clamp(360px,30vw,520px) minmax(0,1fr);gap:clamp(14px,1.6vw,24px)}
+  .left{display:flex;flex-direction:column;gap:10px;min-height:0;position:relative}
+  .card{flex:1 1 auto;min-height:0;overflow-y:auto;position:relative;padding:clamp(16px,1.8vw,24px) clamp(18px,2vw,28px);scrollbar-width:thin;scrollbar-color:#b9a878 transparent;overscroll-behavior:contain}
+  .card .controls.wait{display:none}
+  .chron{flex:none}
+  .chron summary{min-height:38px;font-size:18px}
+  .chron[open]{position:absolute;left:0;right:0;bottom:0;max-height:80%;overflow-y:auto;z-index:5;box-shadow:0 -10px 28px rgba(0,0,0,.4)}
+  .board{position:static;max-height:none;height:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+  .landbox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+  .mapwrap{flex:1 1 auto;min-height:0}
+  #land{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+  .tools{flex:none}
+  .slot{flex:none;height:58px;display:flex;align-items:center;overflow:hidden}
+  .slot .vnews{max-height:100%;overflow-y:auto;font-size:14.5px;scrollbar-width:thin}
+  .slot .tools{width:100%;flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}
+  .foot{padding:2px max(1.6vw,14px) 8px;font-size:13px;line-height:1.35}
+  .hhbar{padding:6px 14px;height:84px;box-sizing:border-box;overflow:hidden;flex:none}
+  .top{height:60px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+  .top .sub{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+@media (min-width:1001px) and (min-height:540px) and (max-height:840px){
+  body{font-size:16px}
+  .card h2{font-size:30px;margin-bottom:8px}
+  .card p{margin-bottom:10px}
+  .odds td{padding:5px 8px}
+  .sw{width:34px;height:34px}.stb{width:38px;height:38px}.tb{min-height:38px}
+}
+</style>
+
+<main class="play">
+  <section class="left">
+    <div class="hhbar" id="hhbar"></div>
+    <article class="card" id="card" aria-live="polite"></article>
+    <details class="chron" id="chron"><summary>Your family's story so far</summary><div id="ledger"></div></details>
+  </section>
+  <aside class="board">
+    <div class="landbox" aria-label="Your holding and the village">
+      <div class="slot"><p class="vnews" id="vnews"></p>
+      <div class="tools" id="tools">
+        <span class="lbl">Pen</span>
+        <span id="pens"></span>
+        <span class="lbl">Stamps</span>
+        <span id="stamps"></span>
+        <button class="tb" id="undo" type="button">Undo</button>
+        <button class="tb" id="clear" type="button">Clear</button>
+      </div></div>
+      <div class="mapwrap" id="mapwrap"><svg id="land" viewBox="0 0 1000 905" role="img" aria-label="Map of the parish: your holding, your neighbours, Sir Ralph's manor, the road to London and the common"></svg></div>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">Adapted from an in-class roleplay. These events are both simplified and compressed-- no one particular family suffered the precise combination of events yours will in this demonstration, but all of these events are based on real ones.</footer>
+
+<script>
+{
+const PI=8;
+const NAMES=['Ward','Hale','Cooke','Smyth','Fletcher','Barker','Webbe','Thatcher','Hobbs','Hayward','Reeve','Carter','Fuller','Pratt','Dyer','Shepherd','Mason','Tanner','Cowper','Hodge','Miller','Draper','Baxter','Lambe'];
+const R=Math.random;
+const d6=()=>1+Math.floor(R()*6);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let S=null;
+const P=()=>S.hh[PI];
+const landed=h=>h.status==='land';
+const isLab=h=>h.status==='lab';
+const LANDOR=h=>landed(h)||isLab(h);
+const Fam=h=>'The '+esc(h.name)+'s';
+const the=h=>'the '+esc(h.name)+'s';
+const names=a=>'the '+a.map(x=>esc(x)+'s').join(', ');
+const dist=(a,b)=>Math.abs(a.id%6-b.id%6)+Math.abs(((a.id/6)|0)-((b.id/6)|0));
+const pl=(n,a,b)=>n+' '+(n===1?a:(b||a+'s'));
+const commonsAlive=()=>S.hh.some(h=>landed(h)&&!h.enc);
+let LEASE_P=.75,STAY_P=.65;
+
+function fresh(){
+  const hh=NAMES.map((n,i)=>({id:i,name:n,hue:Math.round(i*137.5)%360,tiles:[0,1,2,3].map(k=>({o:i,home:k})),enc:false,status:'land',surplus:false,members:5,player:i===PI}));
+  return {stage:'setup',r:-1,hh,baron:[],art:{st:[],sp:[]},ghosts:[],log:[],choice:null,roll:0,rows:null,res:null,pend:null,offer:null,lease:false,offerOk:false,news:null,diedAt:'',reflect:''};
+}
+
+/* ---------- the rounds ---------- */
+const TRADE=`<div class="trade"><div><b>You would lose</b>Grazing, fuel and forage on the common, and the cushion it gives you in a bad year.</div><div><b>You would gain</b>Full ownership of the land. You could improve it, build on it, or sell it.</div></div>`;
+const AWAY=p=>p.status==='london'?`<p>You are in London now. News comes back from the village.</p>`:isLab(p)?`<p>You are labouring in the village, with no land of your own. This passes you by.</p>`:'';
+/* round 10 openings, by how the family holds its land; an empty slot falls back to the round 4 text */
+const R10={freehold:'Another typical year in a changed world. You have watched the world close up around you.',leasehold:'Another typical year in a changed world. You have watched the world close up around you.',copyhold:'Another typical year in a changed world. You have watched the world close up around you.',labourer:'An uneventful year doesn’t mean an uneventful life for a laborer like you-- you scramble constantly to meet the demands of the market and rent.'};
+const tenure=p=>isLab(p)?'labourer':p.free?'freehold':p.tiles.some(t=>t.lease)?'leasehold':'copyhold';
+const ordinary=(era,late)=>({k:'ord',era,title:'An ordinary year',applies:LANDOR,
+  intro:p=>late&&R10[tenure(p)]?R10[tenure(p)].split(/\n+/).map(x=>`<p>${x}</p>`).join(''):isLab(p)?`<p>This year there isn’t a drought or an uprising. You still have to deal with the everyday costs of life, like renting a cottage, and the market you are dependent on for necessities.</p>`:`<p>This year there isn’t a drought or an uprising. You still have to deal with the everyday troubles of the farm and the fees Sir Ralph demands.</p>`,
+  table:h=>landed(h)&&h.enc&&h.tiles.length===4?[[1,3,'A good year: a small surplus to sell'],[4,6,'You get by']]:null,
+  res:(h,c,d)=>{const n=h.tiles.length;
+    if(isLab(h))return {t:'You get work as best you can. The large farms that hire you continue to grow, while you stay in the same difficult and insecure place you’ve been in.',l:'Ordinary year: worked for wages.'};
+    if(!h.enc)return {surplus:n>=5,t:'The common makes even years without crises more comfortable. Your family is warm and fed, and your animals graze away at the commons.',l:'Ordinary year: got by on the common.'};
+    if(n>=5)return {surplus:true,t:'Your large farm continues to produce more than you need. The profits are enough that you could expand if anyone’s selling.',l:'Ordinary year: a surplus to sell.'};
+    if(n===4&&d<=3)return {surplus:true,t:'While your farm isn’t large, your harvest is good enough that to your own surprise you end up with enough money to expand if anyone is selling.',l:'Ordinary year: a small surplus.'};
+    if(n>=3)return {t:'While you survive, you do so through the market. More and more of your food is bought with coin rather than your own hand, and you know that what the market gives it can take away.',l:'Ordinary year: got by, barely.'};
+    return {all:true,t:'Your farm is too small to feed your family. Not without the common. You sell the remainder.',l:'Ordinary year: sold up.'};}});
+
+const ROUNDS=[
+{k:'ralph',era:'The 1540s',title:'Sir Ralph’s hedges',applies:landed,
+ intro:()=>`<p>Sir Ralph wants to take over the common and replace it with sheep. They're building hedges to close it off, and he's dispatched his lawyers with dubious arguments about rights to try to justify this.</p><p>Your neighbors are plotting to resist by destroying the hedges.</p>`,
+ choices:()=>[['resist','Resist'],['give','Give way']],
+ npc:()=>R()<.5?'resist':'give',
+ table:(h,c)=>c==='resist'?[[1,1,'The hedge conflict escalates. A family member dies. You lose a strip of land to pay fines, but you do defend the common.'],[2,3,'Sir Ralph\'s lawyers win. You lose your copyhold.'],[4,6,'Sir Ralph\'s men back down. You destroy the hedges and win a lawsuit, but you have to sell your right to one strip of land to pay for legal costs.']]:null,
+ res:(h,c,d)=>{
+   if(c==='give')return {enc:true,t:'Sir Ralph takes the common. Your land is closed in by hedges.',l:'Gave way: lost the common.'};
+   if(d===1)return {lost:true,sell:1,to:'baron',t:'A fight against shrubbery escalates into a fight against people when Sir Ralph\'s henchmen defend the hedges. One of your family members is killed in the fighting. To pay legal fines, you have to sell your rights to one strip of land. It falls back to Sir Ralph as leasehold.',l:'Resisted: lost a family member and a strip.'};
+   if(d<=3)return {evict:true,t:'It\'s unclear how, but Sir Ralph\'s lawyers convince a court that your long-held rights didn\'t say what you thought they said. You lose your copyhold-- now he can rent it in leasehold to the highest bidder.',l:'Resisted: copyhold forfeited.'};
+   return {sell:1,to:'baron',t:'You tear down hedges faster than Sir Ralph and his men can build them up, and you and your neighbors resist in the courts too. More fines and a lawsuit force you to sell a strip of your land anyway. Now it\'s his to rent to the highest bidder in leasehold.',l:'Resisted: held the common, at the cost of a strip.'};}},
+
+{k:'rebel',era:'1549',title:'The commotion time',applies:LANDOR,
+ intro:()=>`<p>Uprisings against enclosure are erupting across England. In the county of Norfolk, a tanner named Robert Kett is leading thousands of people against enclosure. They are camping outside Norwich and organizing councils. In a similar vein, your own neighbors are going after Sir Ralph’s hedges and camping outside the nearest large town.</p><p>Do you join them?</p>`,
+ choices:()=>[['join','Join the camp'],['stay','Keep your head down']],
+ npc:()=>R()<.4?'join':'stay',
+ table:(h,c)=>{const small=landed(h)&&h.enc&&h.tiles.length<=4,smallAny=landed(h)&&h.tiles.length<=4;
+   if(c==='join')return [[1,2,'A family member is killed when the army reaches the camp'+(smallAny?', and you sell a strip':'')]].concat(small?[[3,4,'You get home, but the lost summer costs you a strip'],[5,6,'You get home and get by']]:[[3,6,'You get home safely']]);
+   return small?[[1,3,'The lost summer and disrupted markets cost you a strip'],[4,6,'You get by']]:null;},
+ res:(h,c,d)=>{const join=c==='join',small=landed(h)&&h.enc&&h.tiles.length<=4,smallAny=landed(h)&&h.tiles.length<=4,lab=isLab(h);
+   const army='The government uses force. When they can’t raise the local militias, they supplement their levies with German and Italian mercenaries. ';
+   const large='There are plenty of landless laborers looking for work now. And you have plenty of land. You hire some.';
+   if(join&&d<=2)return {lost:true,told:smallAny,sell:smallAny?1:0,t:army+'The army crushes the rebel camp. One of your family members is among the dead. '+(lab?'You go back to day labour with one less wage coming in.':smallAny?'One family member down, you don’t have enough labor to keep working all of your holdings. You sell your rights to a strip of land, either surrendering it to a neighbor after they pay you (in which case Sir Ralph gets a fee, an entry fine, out of the new buyer) or selling it to him directly.':large),l:'The rising: lost a family member'+(smallAny?' and a strip.':'.')};
+   const open=join?army+'The army crushes the rebel camp. You survive, barely. ':'You stay out of it. '+army+'The camps are broken. ';
+   if(small&&(join?d<=4:d<=3))return {sell:1,t:open+'But the lost time and disruption to markets is costly. You have to sell your rights to a strip.',l:'The rising: sold a strip.'};
+   return {t:open+(lab?'You go back to day labour.':landed(h)&&!h.enc?'Thanks to the common you get through this difficult summer.':h.tiles.length>=5?large:'The harvest is enough to get by.'),l:'The rising: came through.'};}},
+
+{k:'dearth',era:'1555–1557',title:'Dearth',applies:LANDOR,
+ intro:()=>`<p>Year after year the harvest is weak. While grain all around you grows short, so do your funds.</p>`,
+ table:h=>{if(isLab(h))return [[1,2,'Hunger: a family member dies'],[3,6,'You manage with some charity aid']];const n=h.tiles.length;
+   if(!h.enc||n>=5)return null;
+   return n===4?[[1,2,'The harvest fails: sell a strip'],[3,4,'You pull through'],[5,6,'Luck gives you a surplus to sell']]:[[1,3,'The harvest fails: sell a strip'],[4,6,'You pull through']];},
+ res:(h,c,d)=>{const n=h.tiles.length;
+   if(isLab(h))return d<=2?{lost:true,t:'Your wages aren’t enough for you to get by. Someone in your family doesn’t make it through the starving winter.',l:'Dearth: lost a family member to hunger.'}:{t:'Thanks to your neighbours’ generosity and gleaning-- a customary practice of gathering leftovers from the fields after the harvest, on whatever land isn’t yet hedged in-- you manage to survive.',l:'Dearth: scraped by.'};
+   if(!h.enc)return {t:'While your land fails you, the common doesn’t. It still feeds your animals, grazing, sometimes your family, foraging, and your hearth, when you gather wood. You go hungry but you don’t starve.',l:'Dearth: the common carried you.'};
+   if(n>=5)return {surplus:true,t:'With your large holdings, a poor harvest doesn’t hurt you at all. You still have plenty to eat, and the rest sells at high prices to your starving neighbors.',l:'Dearth: a profitable surplus.'};
+   const sell={sell:1,t:'Without the common to fall back on, you need money to keep your family and animals fed and your home heated. To get it you have to sell a strip of land.',l:'Dearth: sold a strip.'};
+   const scrape={t:'The harvest is just barely enough to get you through.',l:'Dearth: scraped through.'};
+   if(n===4)return d<=2?sell:d<=4?scrape:{surplus:true,t:'As fate would have it, your harvest is one of the better ones. You are able to sell your extra grain at a high price.',l:'Dearth: a small surplus.'};
+   return d<=3?sell:scrape;}},
+
+ordinary('The 1560s'),
+
+{k:'offer',era:'The 1580s',title:'An offer to enclose',applies:landed,away:AWAY,
+ intro:p=>p.enc?`<p>Sir Ralph’s steward has collaborated with larger tenants and the legal system to reorganize land holdings: in exchange for giving up their existing strips and common rights, commoners will get one consolidated and hedged holding under their ownership. But you are already enclosed anyway.</p>`
+  :`<p>Sir Ralph’s steward has collaborated with larger tenants and the legal system to reorganize land holdings, and now you’re getting an offer. Currently your strips are spread across the open field. If you give them and your rights to the common up, you will get one large holding instead, with hedges around it. You’ll own it entirely instead of merely holding it.</p><p>Your neighbors are hotly debating the proposal.</p>${TRADE}`,
+ choices:p=>p.enc?null:[['enc','Enclose'],['keep','Keep the common']],
+ npc:()=>R()<.5?'enc':'keep',
+ res:(h,c)=>h.enc?{t:'Your neighbors decide whether to accept enclosure. You already have.',l:'Already enclosed.'}:c==='enc'?{enc:true,free:true,t:'You take the deal. Now you have a farm entirely to your family: land closed off from the rest of the world, in exchange for closing yourself off from the land around you.',l:'Agreed to enclose.'}:{t:'You hold onto what you have now-- distant strips, common rights, and all.',l:'Kept common rights.'}},
+
+{k:'flood',era:'1596',title:'The wet years',applies:LANDOR,
+ intro:()=>`<p>In the 1590s, a series of wet summers set crops rotting and wetlands swelling across England. In 1596 the river floods.</p>`,
+ table:h=>{if(isLab(h))return [[1,2,'A family member dies of hunger'],[3,3,'You can’t find work and have to leave for London'],[4,6,'You find work and survive for now']];
+   return [[1,2,'The water spares your fields'],[3,4,h.enc?'Your crop is ruined: sell a strip':'Your crop is ruined, but the common supports you'],[5,6,h.tiles.length<=4?'A mudslide ruins your farm':'A mudslide buries one field']];},
+ res:(h,c,d)=>{const n=h.tiles.length;
+   if(isLab(h))return d<=2?{lost:true,t:'With fields across the country flooding, the market demands more than it ever has. You can’t buy enough bread. Your entire household goes hungry, and a member of your household dies before harvest time.',l:'Wet years: lost a family member to hunger.'}:d===3?{toLondon:true,t:'You can’t find any work this winter, and so you head to London hoping someone will hire you there.',l:'Wet years: left for London.'}:{t:'There’s just enough work in the village to get you through the winter.',l:'Wet years: got by.'};
+   if(d<=2)return {t:'Your field makes it-- the waters surround your fields and submerge those of many neighbors, but your crops survive.',l:'Wet years: spared.'};
+   if(d<=4)return h.enc?{sell:1,t:'Floods claim an entire season’s crops, forcing you to sell a strip of land to make ends meet.',l:'Wet years: sold a strip.'}:{t:'While your strips of land are inundated, your animals are able to graze on the higher ground of the common.',l:'Wet years: the common carried you.'};
+   if(n<=4)return {evict:true,t:'The land itself shifts thanks to the floods. Your fields are buried in a mudslide, ruining you. You surrender them, and your copyhold falls back to Sir Ralph’s estate. He’ll drain, clear, and then lease them.',l:'Wet years: farm ruined by a mudslide.'};
+   return {sell:1,to:'baron',t:'The land itself shifts thanks to the floods. One of your fields is buried in a mudslide. You surrender it. Sir Ralph, or rather his men, will drain, clear, and then lease it out.',l:'Wet years: lost a strip to a mudslide.'};}},
+
+{k:'london',era:'1603',title:'London',applies:h=>h.status==='london',
+ intro:()=>`<p>During your lifetime the population of London has quadrupled. Hungry families like yours swarm in faster than disease can kill them. The city is expensive to live in, and work pays poorly, but there is work to be had. Thanks to a 1598 law, vagrants like you can be punished with whipping and deported back to their birthplace.</p>`,
+ away:()=>`<p>Many of your neighbors have gone to London, and you consider yourself lucky that your family hasn’t had to. You hear word of a plague in the capital.</p>`,
+ table:()=>[[1,1,'Plague kills the entire household'],[2,3,'One household member dies of plague'],[4,6,'You survive']],
+ res:(h,c,d)=>d===1?{die:true,t:'Crowded London is a perfect breeding ground for plague. It rushes through the metropolis, and your family is among the victims.',l:'London: the household died of plague.'}
+   :d<=3?{lost:true,t:'Crowded London is a perfect breeding ground for plague. It rushes through the metropolis, and a member of your family is among the victims.',l:'London: lost a family member to plague.'}
+   :{t:'You survive the summer of plague by selling your labor: a day on the river here, piecework spinning there, and you make it through. Your family isn’t untouched by the plague, but they all recover.',l:'London: survived, selling labour.'}},
+
+{k:'pouch',era:'1607',title:'Captain Pouch',applies:LANDOR,away:AWAY,
+ intro:p=>{const ok=isLab(p)||p.tiles.length<=3;
+  return `<p>A travelling tinker-- a smith who works primarily on household goods like cooking pots-- is leading a growing movement against enclosure. His name is John Reynolds, and he carries a pouch he claims holds some kind of protection. He calls on the commoners to dig up hedges, fill in ditches, and open the land once more. He also renounces violence, and his followers listen-- the revolt attacks property but not people.</p>`+(ok?`<p>Do you join him?</p>`:`<p>Given your holdings you have little to gain from joining such a movement, even if your neighbors do.</p>`);},
+ choices:p=>(isLab(p)||p.tiles.length<=3)?[['join','Join him'],['stay','Stay away']]:null,
+ npc:h=>(isLab(h)||h.tiles.length<=3)&&R()<.5?'join':'stay',
+ table:(h,c)=>c==='join'?[[1,1,'A member of your household is killed at Newton'],[2,6,'You get away']]:null,
+ res:(h,c,d)=>{const newton=`Captain Pouch is caught in June. The only thing in his pouch is a hunk of green cheese, but this doesn’t kill his movement. Thousands rise across the Midlands to open the land again; as they flatten the hedges they come to be called “levellers,” and they hope to level society as well.
+In the village of Newton, one thousand of this brave band hack away at the wealthy Tresham family’s hedges, which enclose once-common land at the edge of Rockingham Forest. King James orders county officials, including one Edward Montagu, to stop them, but the ordinary people who make up the local militia refuse to fight fellow commoners.  Montagu himself dislikes enclosure-- he spoke against it in Parliament-- but the system is larger than him.
+He and other landlords give their servants weapons. They read the King’s proclamation. Montagu begs the crowd to disperse. When they don’t he and his men charge. The crowd breaks the first charge, somehow, but a second charge sends them running.
+`;
+   const hanged='Others are hanged, drawn, and quartered-- a slow and torturous death.',end='\nThe powers that be put down the revolt. The hedges come back up.';
+   if(c!=='join')return {t:'You stay away.\n'+newton+'Dozens are killed. '+hanged+end,l:'Stayed away from the rising.'};
+   if(d===1)return {lost:true,t:newton+'Dozens are killed. Someone in your household is one of them.\n'+hanged+end,l:'Joined Captain Pouch: lost a family member at Newton.'};
+   return {t:newton+'Dozens are killed. '+hanged+'\nYou, however, escape.'+end,l:'Joined Captain Pouch: got away.'};}},
+
+{k:'decree',era:'The 1620s',title:'The common is gone',applies:LANDOR,
+ intro:p=>`<p>Sir Ralph’s grandson and the largest landholders agree to enclose the whole parish. They have this agreement confirmed by a decree in the court of Chancery.</p><p>`+(isLab(p)?`The waste land where you gathered fuel is hedged and closed off too.`:p.enc?`What is left of the common is carved up with hedges.`:`Even if you didn’t agree, Chancery’s say is all that matters, and you lose your common rights.`)+`</p>`,
+ res:h=>isLab(h)?{t:'Now you can’t even keep warm without coin.',l:'The last of the waste was hedged.'}:h.enc?{t:'',l:'The parish was enclosed by decree.'}:{enc:true,t:'In exchange for your loss you do get a small allotment of land. But you will never again have the common to fall back on when it can’t support you-- only money can do that now.',l:'Enclosed by decree.'}},
+
+ordinary('The 1630s',true)
+];
+
+/* ---------- engine ---------- */
+function buyer(seller){
+  const c=S.hh.filter(h=>h!==seller&&!h.player&&landed(h)&&h.surplus).sort((a,b)=>dist(a,seller)-dist(b,seller));
+  return c[0]||null;
+}
+function back(tile){tile.lease=true;S.baron.push(tile);S.news.back++;}
+function transfer(h,tile,to){
+  if(tile.lease||to==='baron'){back(tile);return null;}
+  const b=buyer(h);if(!b){back(tile);return null;}
+  b.tiles.push(tile);b.surplus=false;S.news.sold++;return b;
+}
+function uproot(h){
+  if(h.player){h.status='limbo';if(S.pend)S.pend.place=true;return;}
+  if(R()<STAY_P){h.status='lab';S.news.lab.push(h.name);}else{h.status='london';S.news.london.push(h.name);}
+}
+function endLine(h){while(h.tiles.length)back(h.tiles.pop());const was=h.status;h.status='dead';if(!h.player)S.news.dead.push(h.name+(was==='london'?' (in London)':''));}
+function npcSell(h,to){
+  const tile=h.tiles.pop();if(!tile)return;
+  if(!to&&!tile.lease&&!S.offer&&S.offerOk&&P().surplus&&landed(P())){S.offer={s:h.id,tile};}
+  else{const b=transfer(h,tile,to);S.news.lines.push(b?`${Fam(h)} sold a strip to ${the(b)}.`:`${Fam(h)} gave up a strip; it fell back to Sir Ralph as leasehold.`);}
+  if(!h.tiles.length)uproot(h);
+}
+function pre(h,res){if(res.enc)h.enc=true;if(res.free)h.free=true;if(res.surplus)h.surplus=true;if(res.lost)h.members--;}
+function post(h,res){
+  if(res.die||h.members<=2){endLine(h);return;}
+  if(res.toLondon){h.status='london';S.news.london.push(h.name);return;}
+  if(res.evict){while(h.tiles.length)back(h.tiles.pop());S.news.lines.push(`${Fam(h)} lost their copyhold; it fell back to Sir Ralph as leasehold.`);uproot(h);return;}
+  if(res.all){while(h.tiles.length&&landed(h))npcSell(h,res.to);return;}
+  for(let i=0;i<(res.sell||0);i++)if(landed(h)&&h.tiles.length)npcSell(h,res.to);
+}
+function letLeases(){
+  const ok=h=>landed(h)&&h.enc&&(h.tiles.length>=5||(h.tiles.length===4&&(h.surplus||R()<.1)));
+  const c=S.hh.filter(h=>!h.player&&ok(h)).sort((a,b)=>b.tiles.length-a.tiles.length);
+  for(const h of c){let got=0;for(let k=0;k<2;k++)if(S.baron.length&&R()<LEASE_P){h.tiles.push(S.baron.pop());got++;}if(got)S.news.leased.push(h.name);}
+  const p=P();S.lease=ok(p)&&S.baron.length>0&&R()<LEASE_P;
+}
+function startRound(auto){
+  S.choice=null;S.roll=0;S.rows=null;S.res=null;S.pend=null;S.offer=null;S.lease=false;
+  S.news={sold:0,back:0,london:[],lab:[],dead:[],leased:[],lines:[]};
+  for(const h of S.hh)if(landed(h)&&h.tiles.length>=5)h.surplus=true;
+  if(S.r>0)letLeases();
+  S.stage='intro';
+  const rd=ROUNDS[S.r],p=P();
+  if(auto!==false&&rd.applies(p)&&!(rd.choices&&rd.choices(p))&&!(rd.table&&rd.table(p,null))&&!rd.res(p,null,0).t)resolve();
+}
+function ghostAll(p){for(const t of p.tiles)if(t.o===PI&&t.home!=null)S.ghosts.push({k:t.home,v:'Back to Sir Ralph',to:'now leasehold'});}
+function resolve(){
+  const rd=ROUNDS[S.r],p=P();
+  S.pend={sell:0,all:false,evict:false,to:null,place:false};
+  if(rd.applies(p)){
+    const res=Object.assign({},rd.res(p,S.choice,S.roll));pre(p,res);S.res=res;
+    if(res.die||p.members<=2){
+      if(!res.die)res.t+=' Too few of you are left to keep the household together. The survivors go into service with other families.';
+      S.log.push({era:rd.era,l:res.die?res.l:res.l+' The household broke up.'});
+      ghostAll(p);endLine(p);S.diedAt=S.log[S.log.length-1].l;
+    }else{
+      S.log.push({era:rd.era,l:res.l});
+      Object.assign(S.pend,{sell:Math.min(res.sell||0,p.tiles.length),all:!!res.all,evict:!!res.evict,to:res.to||null});
+      if(res.toLondon)p.status='london';
+      if((S.pend.sell>0||(S.pend.all&&p.tiles.length))&&!p.free&&!S.saleTold){S.saleTold=true;if(!res.told)res.explain=true;}
+    }
+  }else S.res=null;
+  const npcs=S.hh.filter(h=>!h.player&&rd.applies(h)).map(h=>{const c=rd.npc?rd.npc(h):null;const tb=rd.table&&rd.table(h,c);return [h,rd.res(h,c,tb?d6():0)];});
+  npcs.forEach(([h,r])=>pre(h,r));
+  S.offerOk=landed(p)&&p.surplus;
+  npcs.sort(()=>R()-.5).forEach(([h,r])=>post(h,r));
+  S.stage='out';
+}
+function playerSell(i){
+  const p=P(),tile=p.tiles[i];if(!tile)return;
+  p.tiles.splice(i,1);
+  let b=null;if(S.pend.evict)back(tile);else b=transfer(p,tile,S.pend.to);
+  if(tile.o===PI&&tile.home!=null)S.ghosts.push(b?{k:tile.home,v:'Sold to',to:'the '+b.name+'s'}:{k:tile.home,v:'Back to Sir Ralph',to:'now leasehold'});
+  S.news.lines.unshift(b?`You sold a strip to ${the(b)}.`:'Your strip fell back to Sir Ralph as leasehold.');
+  if(!p.tiles.length){p.status='limbo';S.pend.place=true;S.pend.sell=0;}
+}
+function next(){
+  if(P().status==='dead'){S.stage='ff';return;}
+  S.r++;
+  if(S.r>=ROUNDS.length){S.stage='end';return;}
+  startRound();
+}
+function fastForward(){
+  while(++S.r<ROUNDS.length){startRound(false);resolve();if(S.offer){const sl=S.hh[S.offer.s];transfer(sl,S.offer.tile,null);S.offer=null;}}
+  S.stage='end';
+}
+
+/* ---------- land drawing ---------- */
+const TW=170,TH=120,HX=40,HY=40;
+const homeXY=k=>[HX+(k%2)*TW,HY+((k/2)|0)*TH];
+const extraXY=j=>[400+(j%2)*TW,HY+((j/2)|0)*TH];
+const PENS=[['#2b2219','Ink'],['#4f7d3a','Green'],['#b4442e','Red'],['#d9a826','Gold'],['#4b7fa6','Blue']];
+const STAMPS=['cow','goose','pig','reeds','wood','skep','tree','flower'];
+let tool={k:'pen',c:PENS[0][0]};let cur=null;
+
+const DEFS=`
+<g id="st-cottage"><rect x="7" y="-15" width="5" height="9" fill="#8a5a3b" stroke="#2b2219"/><path d="M-21 3L0-16L21 3Z" fill="#c99a3b" stroke="#2b2219" stroke-width="1.2"/><path d="M-12-6l3 2M-4-11l3 2M5-9l3 2M12-3l3 2" stroke="#8a6a24"/><rect x="-16" y="2" width="32" height="15" fill="#efe0bc" stroke="#2b2219" stroke-width="1.2"/><rect x="-5" y="7" width="8" height="10" fill="#6b4a2b"/><rect x="7" y="5" width="6" height="5" fill="#6f9fb0" stroke="#2b2219" stroke-width=".8"/></g>
+<g id="st-tree"><rect x="-2.5" y="4" width="5" height="15" fill="#6b4a2b"/><circle cx="-8" cy="0" r="8" fill="#5f8f45" stroke="#2b2219" stroke-width=".8"/><circle cx="8" cy="0" r="8" fill="#5f8f45" stroke="#2b2219" stroke-width=".8"/><circle cx="0" cy="-7" r="11" fill="#4f7d3a" stroke="#2b2219" stroke-width=".8"/><circle cx="-3" cy="-10" r="3" fill="#7aa85a"/></g>
+<g id="st-flower"><path d="M0 0V18M0 12q-7-2-8-8M0 9q6-1 8-7" stroke="#4f7d3a" stroke-width="2" fill="none"/><g fill="#d9506a" stroke="#2b2219" stroke-width=".7"><circle cx="0" cy="-12" r="5"/><circle cx="6.5" cy="-7" r="5"/><circle cx="4" cy="1" r="5"/><circle cx="-4" cy="1" r="5"/><circle cx="-6.5" cy="-7" r="5"/></g><circle cx="0" cy="-5" r="3.5" fill="#d9a826"/></g>
+<g id="st-sheaf"><path d="M0 4L-11-15M0 4L-5-18M0 4L0-19M0 4L5-18M0 4L11-15M0 4L-7 19M0 4L-2 19M0 4L3 19M0 4L8 19" stroke="#c99a3b" stroke-width="2.6" stroke-linecap="round"/><g fill="#d9a826"><ellipse cx="-11" cy="-16" rx="2" ry="4" transform="rotate(-30 -11 -16)"/><ellipse cx="-5" cy="-19" rx="2" ry="4" transform="rotate(-15 -5 -19)"/><ellipse cx="0" cy="-20" rx="2" ry="4"/><ellipse cx="5" cy="-19" rx="2" ry="4" transform="rotate(15 5 -19)"/><ellipse cx="11" cy="-16" rx="2" ry="4" transform="rotate(30 11 -16)"/></g><rect x="-6" y="1" width="12" height="5" fill="#8a5a2b"/></g>
+<g id="st-skep"><rect x="-17" y="14" width="34" height="4" fill="#6b4a2b"/><path d="M-14 14Q-16-15 0-16Q16-15 14 14Z" fill="#d6a84a" stroke="#2b2219" stroke-width="1.2"/><path d="M-13 6Q0 9 13 6M-14-2Q0 1 14-2M-11-9Q0-6 11-9" stroke="#8a6a24" fill="none"/><path d="M-3 14a3 3 0 0 1 6 0Z" fill="#2b2219"/><g fill="#2b2219"><circle cx="15" cy="-12" r="1.4"/><circle cx="19" cy="-6" r="1.4"/></g></g>
+<g id="st-cow"><path d="M-12 7v10M-7 7v10M5 7v10M10 7v10" stroke="#2b2219" stroke-width="2.4"/><rect x="-17" y="-7" width="31" height="16" rx="6" fill="#f1ece0" stroke="#2b2219" stroke-width="1.2"/><ellipse cx="-7" cy="-1" rx="5" ry="4" fill="#5a4030"/><ellipse cx="6" cy="3" rx="4" ry="3" fill="#5a4030"/><rect x="11" y="-12" width="10" height="11" rx="3" fill="#f1ece0" stroke="#2b2219" stroke-width="1.2"/><path d="M12-12l-2-3M20-12l2-3" stroke="#2b2219" stroke-width="1.4"/><circle cx="17" cy="-8" r="1" fill="#2b2219"/><path d="M-17-3q-5 4-3 9" stroke="#2b2219" fill="none"/></g>
+<g id="st-goose"><path d="M-4 16v5M3 16v5" stroke="#d9822b" stroke-width="2"/><ellipse cx="-2" cy="8" rx="13" ry="9" fill="#fbf8ef" stroke="#2b2219" stroke-width="1.1"/><path d="M8 4Q14-6 9-14" stroke="#fbf8ef" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M8 4Q14-6 9-14" stroke="#2b2219" stroke-width="1" fill="none" opacity=".4"/><circle cx="9" cy="-14" r="4" fill="#fbf8ef" stroke="#2b2219" stroke-width="1"/><path d="M12-14l7 1.5-7 1.5z" fill="#d9822b"/><circle cx="10" cy="-15" r=".9" fill="#2b2219"/><path d="M-12 4q-6-2-6 4" stroke="#2b2219" stroke-width="1" fill="none"/></g>
+<g id="st-pig"><path d="M-10 6v9M-4 6v9M5 6v9M10 6v9" stroke="#2b2219" stroke-width="2.2"/><ellipse cx="0" cy="0" rx="16" ry="10" fill="#e9a7a0" stroke="#2b2219" stroke-width="1.1"/><circle cx="14" cy="-3" r="7" fill="#e9a7a0" stroke="#2b2219" stroke-width="1.1"/><ellipse cx="20" cy="-2" rx="3" ry="3.5" fill="#d98a83" stroke="#2b2219" stroke-width=".8"/><path d="M11-9l2-5 3 4z" fill="#d98a83" stroke="#2b2219" stroke-width=".8"/><circle cx="15" cy="-5" r=".9" fill="#2b2219"/><path d="M-16-2q-5-3-3-7" stroke="#2b2219" fill="none"/></g>
+<g id="st-reeds"><path d="M-8 18Q-10 0-12-14M-2 18Q-2 0 0-18M5 18Q7 2 10-12M11 18Q14 6 18-4" stroke="#4f7d3a" stroke-width="2" fill="none"/><g fill="#7a5230"><rect x="-14" y="-12" width="4" height="10" rx="2" transform="rotate(-8 -12 -7)"/><rect x="-2" y="-16" width="4" height="11" rx="2"/><rect x="8" y="-10" width="4" height="10" rx="2" transform="rotate(10 10 -5)"/></g><path d="M-18 18H20" stroke="#6f9fb0" stroke-width="3" opacity=".7"/></g>
+<g id="st-wood"><path d="M-14 -10L14 8M-14 -4L14 14M-12 -14L12 2M-10 4L10 -12" stroke="#8a5a3b" stroke-width="3.2" stroke-linecap="round"/><path d="M-3 -8q5 3 2 10" stroke="#5a4030" stroke-width="2" fill="none"/><path d="M-4-5l8 6" stroke="#c99a3b" stroke-width="2.5"/></g>
+<g id="st-sheep"><path d="M-8 6v8M-3 6v8M4 6v8M8 6v8" stroke="#2b2219" stroke-width="2"/><ellipse cx="0" cy="0" rx="13" ry="9" fill="#fbf8ef" stroke="#2b2219" stroke-width="1.1"/><ellipse cx="13" cy="-3" rx="4" ry="5" fill="#2b2219"/></g>
+<pattern id="grass" width="14" height="10" patternUnits="userSpaceOnUse"><path d="M2 9l2-5M9 9l1-6M12 9l-1-4" stroke="#6f8f4f" stroke-width="1.2" opacity=".55"/></pattern>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#e6d6ae"/><path d="M0 0V9" stroke="#cdb98c" stroke-width="3.5"/></pattern>
+<linearGradient id="pap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f0dc"/><stop offset="1" stop-color="#eadcb5"/></linearGradient>
+${[0,1,2,3].map(k=>{const[x,y]=homeXY(k);return `<clipPath id="cq${k}" clipPathUnits="userSpaceOnUse"><rect x="${x}" y="${y}" width="${TW}" height="${TH}"/></clipPath>`;}).join('')}`;
+
+const artSVG=()=>S.art.st.map(s=>`<path d="${s.p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+S.art.sp.map(s=>`<use href="#st-${s.s}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})"/>`).join('');
+
+function hedge(x,y,w,h){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#2f5a2a" stroke-width="13" stroke-dasharray="1 9" stroke-linecap="round"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#5f8f45" stroke-width="7" stroke-dasharray="1 7" stroke-linecap="round"/>`;}
+
+/* ---------- the parish map, after estate plans like Mark Pierce's Laxton (1635); you draw on the common ---------- */
+const CW=600,CH=340;
+const FILLQ='(min-width:1001px) and (min-height:540px)';
+/* the map measures its box and lays itself out to fill it: on a wide screen the common and key sit beside the fields, otherwise below */
+function mapLayout(){
+  const fill=matchMedia(FILLQ).matches,wrap=$('mapwrap'),m=14,top=90,ST=100,G=36;
+  if(fill){
+    const bw=Math.max(wrap.clientWidth,320),bh=Math.max(wrap.clientHeight,260);
+    let s_=Math.min(1.4,Math.max(.55,bh/720)),W=bw/s_,H=bh/s_;
+    const Kh=46+10*24,sc=Math.min((H-2*m-12-Kh)*CW/CH,W*.46,780),fw=W-sc-3*m;
+    if(W/H>=1.1&&fw>=380&&sc>=300)
+      return {mode:'side',fill,W,H,m,x0:m,fw,road:40,fy:top,sh:(H-top-m-ST-G)/4,st:ST,cw:sc,cx:2*m+fw,cy:m};
+    s_=Math.min(1.4,Math.max(.55,bw/1000));W=bw/s_;H=bh/s_;
+    const cw=Math.min(600,(W-2*m)*.6),chh=cw*CH/CW;let sh=(H-top-m-18-chh-ST-G)/4;
+    if(sh<64){sh=64;H=top+4*sh+ST+G+18+chh+m;}
+    return {mode:'below',fill,W,H,m,x0:m,fw:W-2*m,road:40,fy:top,sh,st:ST,cw};
+  }
+  if(matchMedia('(max-width:700px)').matches)return {mode:'narrow',W:500,m:10,x0:10,fw:480,road:52,fy:96,sh:88,st:100,cw:480};
+  return {mode:'below',W:1000,m:20,x0:20,fw:960,road:52,fy:96,sh:118,st:104,cw:600};
+}
+const PERM=[i=>i,i=>(i*5+3)%24,i=>(i*7+11)%24,i=>(i*11+5)%24];
+let boxKey='';
+const mapBox=()=>{const w=$('mapwrap'),f=matchMedia(FILLQ).matches;return f+'|'+w.clientWidth+'|'+(f?w.clientHeight:matchMedia('(max-width:700px)').matches);};
+const person=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/><path d="M${x-8} ${y+22}q0-13 8-13t8 13z" fill="${c}"/>`;
+const lbl=(x,y,t,sz,anchor,dark)=>`<text x="${x}" y="${y}" font-size="${sz||18}"${anchor?` text-anchor="${anchor}"`:''} fill="${dark?'#e9ecdc':'#2b2219'}" style="paint-order:stroke;stroke:${dark?'#18301f':'#e8dfc2'};stroke-width:4px">${t}</text>`;
+const artC=()=>S.art.st.map(s=>`<path d="${s.p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+S.art.sp.map(s=>`<use href="#st-${s.s}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})"/>`).join('');
+let prevSnap={};
+function renderMap(){
+  boxKey=mapBox();const L=mapLayout(),W=L.W,p=P(),svg=$('land'),picking=S.stage==='out'&&S.pend&&S.pend.sell>0,narrow=L.mode==='narrow',setup=S.stage==='setup';
+  const sw=L.fw/24,SH=L.sh;
+  const fys=[L.fy,L.fy+SH+8],sy=fys[1]+SH+10;fys.push(sy+L.st+10);fys.push(fys[2]+SH+8);const fend=fys[3]+SH;
+  const alive=commonsAlive(),mine=landed(p)&&!p.enc;
+  const where={};for(const h of S.hh)h.tiles.forEach((t,i)=>where[t.o+'-'+t.home]={h,t,i});for(const t of S.baron)where[t.o+'-'+t.home]={h:null,t};
+  const FARMC=['#b5523b','#4f6fa8','#8a5a9e','#2f8a80','#c27a2c','#6b8e23'];
+  const big=S.hh.filter(h=>landed(h)&&h.tiles.length>=5&&!h.player),farmC={};big.forEach((h,j)=>farmC[h.id]=FARMC[j%FARMC.length]);
+  const tone=h=>h.player?'#e0b23a':farmC[h.id]||(h.id%2?'#e6d7a3':'#d5c48c');
+  let g=`<defs>${DEFS}<pattern id="lst" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="rgba(0,0,0,.42)" stroke-width="2.4"/></pattern><pattern id="ridge" width="7" height="10" patternUnits="userSpaceOnUse"><path d="M3.5 0V10" stroke="rgba(60,45,25,.18)" stroke-width="1.2"/></pattern><clipPath id="cclip" clipPathUnits="userSpaceOnUse"><rect width="${CW}" height="${CH}" rx="6"/></clipPath><pattern id="marsh" width="26" height="14" patternUnits="userSpaceOnUse"><path d="M3 12q4-3 8 0M15 6q4-3 8 0" stroke="#5f8a7a" stroke-width="1.3" fill="none" opacity=".55"/></pattern></defs>`;
+  /* the London road */
+  const lon=S.hh.filter(h=>h.status==='london'),r0=L.x0,r1=L.x0+L.fw,ry=L.road;
+  const road=`M${r0} ${ry+22}C${r0+160} ${ry+14} ${r1-220} ${ry-6} ${r1} ${ry-30}`;
+  g+=`<path d="${road}" fill="none" stroke="#8a7a5c" stroke-width="13" stroke-linecap="round"/><path d="${road}" fill="none" stroke="#a8977a" stroke-width="6" stroke-dasharray="1 10" stroke-linecap="round"/>`;
+  g+=lbl(r1-4,ry+30,'The London road →',18,'end',1);
+  lon.slice(0,16).forEach((h,j)=>g+=`<g><title>The ${esc(h.name)}s, gone to London</title>${person(r0+24+j*Math.min(34,(L.fw-60)/16),ry-12+(j%2)*6,`hsl(${h.hue} 45% 62%)`)}</g>`);
+  /* the open fields: four furlongs, one strip per family in each */
+  g+=`<rect x="${L.x0-6}" y="${fys[0]-6}" width="${L.fw+12}" height="${fys[1]+SH-fys[0]+12}" rx="5" fill="#e7dcb7"/><rect x="${L.x0-6}" y="${fys[2]-6}" width="${L.fw+12}" height="${fend-fys[2]+12}" rx="5" fill="#e7dcb7"/>`;
+  const snap={};let mineSVG='';
+  for(let f=0;f<4;f++){const y=fys[f];
+    for(let o=0;o<24;o++){const x=L.x0+PERM[f](o)*sw,w0=where[o+'-'+f],key=o+'-'+f,own=o===PI;
+      const heldByMe=w0&&w0.h&&w0.h.player;
+      let fill,hedge=false,sheep=false,tt;
+      if(!w0){fill='none';tt='';}
+      else if(!w0.h){fill='#b4cc90';hedge=true;sheep=true;tt=`In Sir Ralph's hands, as sheep pasture (once the ${esc(S.hh[o].name)}s')`;}
+      else{const h=w0.h;fill=tone(h);hedge=h.enc;tt=h.player?`Your ${own?'family’s strip':'strip'}${w0.t.lease?', on lease from Sir Ralph':''}${!own?` (once the ${esc(S.hh[o].name)}s')`:''}`:`Held by the ${esc(h.name)}s${farmC[h.id]?` (a large farm, ${h.tiles.length} strips)`:''}${w0.t.lease?' on lease from Sir Ralph':''}${h.id!==o?` (once the ${esc(S.hh[o].name)}s')`:''}${h.enc?', enclosed':', open strip'}`;}
+      const sk=(w0?(w0.h?w0.h.id:'r')+(w0.t.lease?'l':''):'x');snap['s'+key]=sk;const chg=prevSnap['s'+key]&&prevSnap['s'+key]!==sk;
+      const pick=heldByMe&&picking;
+      let s=`<g class="${heldByMe?'tile':'cell'}${pick?' pick':''}${chg?' chg':''}"${heldByMe?` data-i="${w0.i}"`:''}${pick?' tabindex="0" role="button" aria-label="Give up this strip"':''}><title>${tt}</title>`;
+      s+=`<rect class="pp" x="${x}" y="${y}" width="${sw}" height="${SH}" fill="${fill}" stroke="#a8966a" stroke-width=".7"/>`;
+      if(w0&&w0.h)s+=`<rect x="${x}" y="${y}" width="${sw}" height="${SH}" fill="url(#ridge)"/>`;
+      if(w0&&w0.t.lease)s+=`<rect x="${x}" y="${y}" width="${sw}" height="${SH}" fill="url(#lst)"/>`;
+      if(sheep&&(PERM[f](o)+f)%2===0)s+=`<use href="#st-sheep" transform="translate(${x+sw/2} ${y+SH/2}) scale(.36)"/>`;
+      if(hedge)s+=`<rect x="${x+1}" y="${y+1}" width="${sw-2}" height="${SH-2}" fill="none" stroke="#3d6b35" stroke-width="2"/>`;
+      if(own)s+=`<rect x="${x+1.5}" y="${y+1.5}" width="${sw-3}" height="${SH-3}" fill="none" stroke="#d9a826" stroke-width="${heldByMe?3:2}"${heldByMe?'':' stroke-dasharray="5 4"'}/>`;
+      s+=`<rect class="pg" x="${x+2}" y="${y+2}" width="${sw-4}" height="${SH-4}" fill="none"/><rect class="hl" x="${x}" y="${y-1}" width="${sw}" height="${SH+2}" fill="none"/></g>`;
+      if(heldByMe)mineSVG+=s;else g+=s;
+    }
+  }
+  g+=mineSVG;
+  g+=lbl(L.x0+6,fys[0]+22,'North Field',20)+lbl(L.x0+6,fys[2]+22,'South Field',20);
+  /* the street */
+  const sth=L.st,mid=sy+sth/2,hx0=L.x0+(narrow?62:96),hw=(L.x0+L.fw-hx0)/12;
+  g+=`<rect x="${L.x0-6}" y="${mid-9}" width="${L.fw+12}" height="18" rx="9" fill="#a8977a"/>`;
+  g+=`<g><title>Sir Ralph's manor house</title><g transform="translate(${L.x0+2} ${sy+2}) scale(${narrow?.42:.6})"><rect x="0" y="42" width="120" height="58" fill="#cbbf9f" stroke="#2b2219" stroke-width="2"/><path d="M-6 44L30 12L66 44M54 44L90 12L126 44" fill="#6b5a4a" stroke="#2b2219" stroke-width="2"/><rect x="50" y="70" width="20" height="30" fill="#5a4030"/></g></g>`;
+  g+=`<g><title>The parish church</title><g transform="translate(${L.x0+8} ${mid+14}) scale(${narrow?.45:.55})"><rect x="0" y="30" width="70" height="40" fill="#cbbf9f" stroke="#2b2219" stroke-width="2"/><rect x="50" y="0" width="22" height="70" fill="#bfb393" stroke="#2b2219" stroke-width="2"/><path d="M50 0L61 -14L72 0" fill="#6b5a4a"/></g></g>`;
+  S.hh.forEach((h,i)=>{const up=i<12,j=i%12,x=hx0+j*hw+hw/2,y=up?mid-24:mid+30,lab=isLab(h)||h.status==='limbo',gone=h.status==='london'||h.status==='dead';
+    const st=h.status==='dead'?'household ended':h.status==='london'?'gone to London':lab?'labouring, no land':`${pl(h.tiles.length,'strip')}, ${h.enc?'enclosed':'common rights'}`;
+    const key='h'+h.id,sk=h.status;snap[key]=sk;const chg=prevSnap[key]&&prevSnap[key]!==sk;
+    g+=`<g class="cell${chg?' chg':''}"><title>${h.player?'You, the ':'The '}${esc(h.name)}s: ${st}</title>`;
+    if(h.player||farmC[h.id])g+=`<circle cx="${x}" cy="${y-2}" r="${Math.min(hw*.46,22)}" fill="${h.player?'#d9a826':farmC[h.id]}" opacity=".85"/>`;
+    g+=gone?`<rect x="${x-12}" y="${y-12}" width="24" height="20" fill="none" stroke="#6d5f48" stroke-dasharray="3 3"/>`:`<use href="#st-cottage" transform="translate(${x} ${y-2}) scale(${Math.min(.8,hw/40)})"${lab?' opacity=".55"':''}/>`;
+    g+=`<rect class="hl" x="${x-hw/2+1}" y="${y-20}" width="${hw-2}" height="38" fill="none"/></g>`;
+  });
+  prevSnap=Object.assign({},prevSnap,snap);
+  /* the common: large, drawable, and eventually hedged and given to sheep */
+  const csc=L.cw/CW,cx0=L.cx??L.x0,cy=L.cy??fend+18,chh=CH*csc;
+  const artOp=mine||setup?1:.38;
+  let c=`<rect width="${CW}" height="${CH}" rx="6" fill="${alive?'#9ab878':'#a9b98c'}"/><rect width="${CW}" height="${CH}" rx="6" fill="url(#grass)"/>`;
+  c+=`<path d="M0 ${CH-90}Q120 ${CH-120} 230 ${CH-70}T${CW} ${CH-60}V${CH}H0Z" fill="#8fae86" opacity=".7"/><rect y="${CH-110}" width="${CW}" height="110" fill="url(#marsh)"/>`;
+  c+=`<ellipse cx="${CW-120}" cy="${CH-70}" rx="80" ry="24" fill="#6f9fb0" opacity=".85"/>`;
+  [[CW-34,46,1.1],[40,58,.9],[CW*.55,40,.8]].forEach(([x,y,s])=>c+=`<use href="#st-tree" transform="translate(${x} ${y}) scale(${s})"/>`);
+  c+=`<g clip-path="url(#cclip)" opacity="${artOp}" id="artc">${artC()}</g>`;
+  if(!alive){[[.18,.32],[.32,.58],[.46,.36],[.6,.62],[.74,.4],[.26,.8],[.52,.84],[.84,.7]].forEach(([fx,fy_])=>c+=`<use href="#st-sheep" transform="translate(${CW*fx} ${CH*fy_}) scale(1.1)"/>`);
+    c+=`<rect x="4" y="4" width="${CW-8}" height="${CH-8}" rx="6" fill="none" stroke="#2f5a2a" stroke-width="10" stroke-dasharray="1 9" stroke-linecap="round"/>`;}
+  c+=lbl(14,30,alive?'The common':'The common, enclosed: Sir Ralph’s sheep',24);
+  if(setup)c+=lbl(14,56,'Draw on it: what your family uses it for',17);
+  else if(alive&&!mine&&landed(p))c+=lbl(14,56,'You no longer have rights here',17);
+  if(setup)c+=`<rect class="pad" width="${CW}" height="${CH}" fill="transparent"/>`;
+  g+=`<g transform="translate(${cx0} ${cy}) scale(${csc})"><title>The common</title>${c}</g>`;
+  /* the key */
+  const inHand=S.baron.length,let_=S.hh.reduce((s,h)=>s+h.tiles.filter(t=>t.lease).length,0),nLab=S.hh.filter(isLab).length,nGone=S.hh.filter(h=>h.status==='london'||h.status==='dead').length;
+  const rows=[
+    [`<rect width="16" height="30" fill="#e0b23a" stroke="#d9a826" stroke-width="3"/>`,'Land you hold'],
+    [`<rect width="16" height="30" fill="#e6d7a3" stroke="#d9a826" stroke-width="2" stroke-dasharray="5 4"/>`,'Once your family’s'],
+    [`<rect width="16" height="30" fill="#e6d7a3" stroke="#a8966a"/><rect width="16" height="30" fill="url(#ridge)"/>`,'A neighbour’s strip, open field'],
+    [`<rect width="16" height="30" fill="#d5c48c"/><rect x="1" y="1" width="14" height="28" fill="none" stroke="#3d6b35" stroke-width="2"/>`,'Hedged: enclosed'],
+    [`<rect width="16" height="30" fill="#e6d7a3"/><rect width="16" height="30" fill="url(#lst)"/>`,`Leasehold, let by Sir Ralph (${let_})`],
+    [`<rect width="16" height="30" fill="#b4cc90"/><use href="#st-sheep" transform="translate(8 15) scale(.36)"/>`,`Sir Ralph’s sheep pasture (${inHand})`],
+    ...big.slice(0,narrow?3:4).map(h=>[`<rect width="16" height="30" fill="${farmC[h.id]}"/>`,`The ${esc(h.name)}s’ large farm (${h.tiles.length})`]),
+    [`<use href="#st-cottage" transform="translate(8 15) scale(.55)" opacity=".55"/>`,`Labouring, no land (${nLab})`],
+    [`<rect x="0" y="5" width="18" height="16" fill="none" stroke="#6d5f48" stroke-dasharray="3 3"/>`,`Empty house: gone or ended (${nGone})`]
+  ];
+  const K=L.mode==='side'?{x:cx0,y:cy+chh+12,w:L.cw,h:L.H-L.m-(cy+chh+12)}:narrow?{x:L.x0,y:cy+chh+14,w:L.fw,h:0}:{x:L.x0+L.cw+14,y:cy,w:L.fw-L.cw-14,h:chh};
+  const rh=K.h?Math.min(28,(K.h-46)/rows.length):28,kh=K.h||40+rows.length*rh,kf=Math.min(16,rh*.68).toFixed(1);
+  g+=`<rect x="${K.x}" y="${K.y}" width="${K.w}" height="${kh}" rx="4" fill="#efe4c4" stroke="#8a7a5c"/><rect x="${K.x+4}" y="${K.y+4}" width="${K.w-8}" height="${kh-8}" rx="3" fill="none" stroke="#c8b98f"/>`;
+  g+=`<text x="${K.x+14}" y="${K.y+28}" font-size="20" fill="#2b2219" font-family="IM Fell English, Georgia, serif">The parish, as it stands</text>`;
+  rows.forEach(([sw_,t],j)=>{const kx=K.x+14,ryy=K.y+38+j*rh;g+=`<g transform="translate(${kx} ${ryy}) scale(${Math.min(.85,rh/34)})">${sw_}</g><text x="${kx+24}" y="${ryy+rh*.64}" font-size="${kf}" fill="#2b2219">${t}</text>`;});
+  const HH=L.fill?Math.max(L.H,K.y+kh+L.m):K.y+kh+12;
+  svg.setAttribute('viewBox',`0 0 ${W} ${HH}`);
+  svg.innerHTML=g;
+  svg.classList.toggle('drawing',setup);
+}
+let rz=null;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(typeof S!=='undefined'&&S&&mapBox()!==boxKey)renderMap();},60);}).observe($('mapwrap'));
+
+/* ---------- card ---------- */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dieHTML=(n,id)=>`<span class="die"${id?` id="${id}"`:''} role="img" aria-label="${n?'Die showing '+n:'Die'}">${[...Array(9)].map((_,i)=>`<i${n&&PIPS[n].includes(i)?' class="on"':''}></i>`).join('')}</span>`;
+const oddsHTML=(rows,hit)=>`<table class="odds"><tbody>${rows.map(([a,b,l])=>`<tr${hit&&hit>=a&&hit<=b?' class="hit"':''}><td>${a===b?a:a+'–'+b}</td><td>${l}</td></tr>`).join('')}</tbody></table>`;
+const SHORT=['1540s','1549','1550s','1560s','1580s','1596','1603','1607','1620s','1630s'];
+function newsBits(){
+  const n=S.news;if(!n)return [];
+  const q=k=>k?pl(k,'strip'):'No strips';const bits=[`${q(n.sold)} sold between neighbours; ${q(n.back).replace('No q','no q')} fell back to Sir Ralph as leasehold.`];
+  if(n.leased.length)bits.push(`Sir Ralph let leasehold land to ${names(n.leased)}.`);
+  if(n.lab.length)bits.push(`Lost their land and stayed on as labourers: ${names(n.lab)}.`);
+  if(n.london.length)bits.push(`Left for London: ${names(n.london)}.`);
+  if(n.dead.length)bits.push(`Households broken up or wiped out: ${names(n.dead)}.`);
+  return bits;
+}
+function head(rd){return `<p class="era">${rd.era}</p><h2>${rd.title}</h2>`;}
+const SALE_NOTE='You sell your rights to a strip of land, either surrendering it to a neighbor after they pay you (in which case Sir Ralph gets a fee, an entry fine, out of the new buyer) or selling it to him directly.';
+const rollUI=()=>`<p><b>Roll the die.</b> What each number means for your family:</p>${oddsHTML(S.rows,0)}<div class="rollrow">${dieHTML(0,'die')}<button class="btn" data-a="roll" type="button">Roll the die</button></div>`;
+const btn=(a,l,cls)=>`<button class="btn${cls?' '+cls:''}" data-a="${a}" type="button">${l}</button>`;
+const AFTER=`<p class="era">Afterword</p><h2>What just happened to you</h2>
+<h3>Two kinds of coercion</h3>
+<p>Some of it was direct: Sir Ralph's men, the royal army and its mercenaries, the gentry's servants at Newton. Force starts the process and protects it.</p>
+<p>Most of it was in the background: a drought, a flood, an ordinary year's rent. No one person decided your family would lose its land. It isn't natural, but it uses nature. It isn't controlled by one person, but it is man-made.</p>
+<h3>Market dependence</h3>
+<p>With the common gone, a bad year meant selling land, and losing land meant selling labour. Cut off from the direct means of keeping yourself alive, you had to go through the market for bread, rent and work. The market moves into the gap and becomes the thing that reconnects you to the conditions of life.</p>
+<p>This is one beginning of what historians call capitalism, though they argue about the definition.</p>
+<h3>"Extra people"</h3>
+<p>Look at the landless, in the village and in London. Enclosure didn't only move land from some families to others. It produced people with no place in the rural economy: day labourers, migrants, people the law called vagrants.</p>
+<p>Ask who would want to employ them, who would want to punish them, and who would want to ship them somewhere else.</p>`;
+
+/* returns [story, controls]: story types in word by word, controls appear after */
+function cardParts(){
+  const p=P();
+  if(S.stage==='setup')return [`<p class="era">The early sixteenth century</p><h2>Your land</h2>
+    <p>You are a family of English smallholders. In your fathers' day the land was under the authority of a monastery. You held it in what's called copyhold, which makes you a tenant. 17th-century land tenancy is quite different from 21st-century renting. The landlord can't dismiss you at will, your tenancy is governed by local customary law, and you pay periodic fees rather than rents. The landlord can't tell you how to work the land either.</p>
+    <p>But what land ownership means has been changing for decades. Land itself is increasingly an asset for powerful landowners to buy, invest in, and sell. The landlords of the present don't merely want stability-- they want a return on their investment.</p>
+    <p>Your new landlord, Sir Ralph, is just such a man. When King Henry broke up and sold the monasteries' lands in the late 1530s, he was one of the buyers who swooped in. Sir Ralph isn't content with squeezing you for fees. He wants to remake the entire landscape for profit.</p>
+    <p>Customs and the common are in his way.</p>
+    <p>Not all of the land around you is farmed. Near your strips is the <i>common</i>-- a category of land that includes woods, marshes, and fields that haven't been planted this year or have already been harvested. Your customary rights let you graze a cow, gather fuel, and forage there.</p>
+    <p>Together your village stewards this land. A neighbor whose sheep graze too much will be fined by the manor court. These same rules keep even the landlord from exhausting the land.</p>
+    <p>This system is far from utopian. But it's secure.</p>
+    <p><b>Make this land your own!</b> Develop a relationship with it. You'd know the lay of the land: a slope here, a stump there, the cottage you live in. No fences or walls though!</p>`,
+    `<label class="field" for="famname">Your family's name<input id="famname" maxlength="18" value="${esc(p.name)}" autocomplete="off"></label><div class="row">${btn('begin','Begin')}</div>`];
+  if(S.stage==='intro'||S.stage==='roll'){
+    const rd=ROUNDS[S.r];
+    if(!rd.applies(p))return [head(rd)+(rd.away?rd.away(p):AWAY(p)),`<div class="row">${btn('go','See what happens')}</div>`];
+    const ch=rd.choices&&rd.choices(p);let ctl;
+    if(S.stage==='roll'){const lab=ch&&ch.find(x=>x[0]===S.choice);ctl=(lab?`<p>You chose: <b>${lab[1]}</b>.</p>`:'')+rollUI();}
+    else if(ch)ctl=`<div class="row">${ch.map(([v,l],i)=>`<button class="btn${i?' alt':''}" data-c="${v}" type="button">${l}</button>`).join('')}</div>`;
+    else{const rows=rd.table&&rd.table(p,null);if(rows){S.rows=rows;ctl=rollUI();}else ctl=`<div class="row">${btn('go','Go on')}</div>`;}
+    return [head(rd)+rd.intro(p),ctl];
+  }
+  if(S.stage==='out'){
+    const rd=ROUNDS[S.r],r=S.res;let st=head(rd);
+    if(r){if(S.roll&&S.rows)st+=`<div class="rollrow">${dieHTML(S.roll)}<span>You rolled a ${S.roll}.</span></div>${oddsHTML(S.rows,S.roll)}`;st+=r.t?r.t.split(/\n+/).map(x=>`<p>${x}</p>`).join(""):rd.intro(p);if(r.explain)st+=`<div class="why">${SALE_NOTE}</div>`;}
+    else st+=(rd.away?rd.away(p):AWAY(p));
+    const pd=S.pend;let ctl;
+    if(pd&&pd.sell>0)ctl=`<p class="do">Choose ${pd.sell>1?'strips':'a strip'} to give up: click ${pd.sell>1?'them':'it'} on the map.</p><div class="row">${btn('auto','Choose for me','alt')}</div>`;
+    else if(pd&&(pd.all||pd.evict)&&p.tiles.length)ctl=`<div class="row">${btn('leave',pd.all?'Sell up':'Give up the land','wax')}</div>`;
+    else if(pd&&pd.place)ctl=`<div class="why"><b>You have no land left.</b> Where will your family go?</div><div class="row">${btn('stay','Stay and work for wages')}${btn('tolondon','Go to London','alt')}</div>`;
+    else if(S.offer){const sl=S.hh[S.offer.s];ctl=`<div class="why"><b>${Fam(sl)} have to sell a strip.</b> You have grain and coin to spare. Do you buy it?</div><div class="row">${btn('buy','Buy their strip')}${btn('pass','Let someone else','alt')}</div>`;}
+    else if(S.lease&&landed(p)&&S.baron.length)ctl=`<div class="why"><b>Sir Ralph's steward has land to let.</b> A strip that was once a neighbour's copyhold is on offer as a 21-year lease, at whatever rent the market will bear. Do you take it?</div><div class="row">${btn('lease','Take the lease')}${btn('nolease','Turn it down','alt')}</div>`;
+    else{const nb=newsBits();ctl=(nb.length?`<div class="newsN"><h3>Across the village</h3><ul>${nb.map(b=>`<li>${b}</li>`).join('')}</ul></div>`:'')+`<div class="row">${btn('next',S.r===ROUNDS.length-1||p.status==='dead'?'Go on':'Next')}</div>`;}
+    return [st,ctl];
+  }
+  if(S.stage==='ff')return [`<p class="era">After</p><h2>The village goes on</h2><p>${esc(S.diedAt)} The other families keep living through the same events.</p>`,`<div class="row">${btn('ff','See how the village ends')}</div>`];
+  if(S.stage==='end'){
+    const hh=S.hh,big=hh.filter(h=>landed(h)&&h.tiles.length>=5),small=hh.filter(h=>landed(h)&&h.tiles.length<5),lab=hh.filter(isLab),lon=hh.filter(h=>h.status==='london'),dead=hh.filter(h=>h.status==='dead');
+    const n=p.tiles.length,ls=p.tiles.filter(t=>t.lease).length;
+    const fate=p.status==='dead'?`Your family did not make it to the end. ${esc(S.diedAt)}`:p.status==='london'?'Your family ends landless, in London, selling its labour.':isLab(p)?'Your family ends landless in the village, working for wages on farms that were once your neighbours\' copyholds.':n>=5?`Your family ends with ${n} strips${ls?`, ${ls} of them leased from Sir Ralph`:''}: a large farm, worked partly by hired labour.`:`Your family holds on with ${pl(n,'strip')}, enclosed and dependent on the market.`;
+    const row=(l,v,tot,col)=>`<div class="stat"><span>${l}</span><span class="bar"><i style="width:${(v/tot*100).toFixed(1)}%;--c:${col}"></i></span><span>${v}</span></div>`;
+    const all=hh.flatMap(h=>h.tiles),copy=all.filter(t=>!t.lease).length,let_=all.filter(t=>t.lease).length,conc=big.reduce((s,h)=>s+h.tiles.length,0)+S.baron.length;
+    return [`<p class="era">The 1630s</p><h2>The reckoning</h2><p>${fate}</p>
+    <p><b>The 24 families</b></p><div class="stats">${row('Large farms',big.length,24,'#4f7d3a')}${row('Smallholders',small.length,24,'#d9a826')}${row('Labouring, landless',lab.length,24,'#8a7a5c')}${row('In London',lon.length,24,'#6d5f48')}${row('Household ended',dead.length,24,'#c8432c')}</div>
+    <p><b>How the 96 strips are held</b></p><div class="stats">${row('Copyhold',copy,96,'#d9a826')}${row('Leased to farmers',let_,96,'#4f7d3a')}${row('In Sir Ralph’s hands',S.baron.length,96,'#c8432c')}</div>
+    <p>${conc} of 96 strips (${Math.round(conc/96*100)}%) are now either Sir Ralph's or worked as large farms.</p>`,
+    `<label class="field" for="reflect">How do you feel? What decided your family's fate?<textarea id="reflect" placeholder="Write a few sentences.">${esc(S.reflect)}</textarea></label><div class="row">${btn('copy','Copy my answer')}${btn('again','Play again','alt')}</div>`];
+  }
+  if(S.stage==='after')return [AFTER,`<div class="row">${btn('again','Play again')}${btn('back','Back to the reckoning','alt')}</div>`];
+  return ['',''];
+}
+
+/* paragraph-by-paragraph reveal: each paragraph waits for a click or tap; controls appear after the last */
+let lastStory='',lastCtl='',typeT=null,stepFn=null;
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const coarse=()=>matchMedia('(pointer:coarse)').matches;
+function typeIn(story,done){
+  const kids=[...story.children],units=[];let cur=[];
+  for(const el of kids){cur.push(el);if(el.matches('p:not(.era),.why,ul')){units.push(cur);cur=[];}}
+  if(cur.length){if(units.length)units[units.length-1].push(...cur);else units.push(cur);}
+  kids.forEach(el=>el.classList.add('hid'));
+  const hint=document.createElement('p');hint.className='more';hint.setAttribute('aria-hidden','true');
+  hint.textContent=(coarse()?'Tap':'Click')+' to continue';story.after(hint);
+  let i=0;story.classList.add('typing');
+  const show=()=>{
+    units[i].forEach((el,j)=>{el.classList.remove('hid');if(!reduced()){el.classList.add('fb');el.style.animationDelay=(j*140)+'ms';}});
+    i++;
+    if(i>=units.length){hint.remove();story.classList.remove('typing');stepFn=null;done();}
+    else{hint.classList.remove('on');void hint.offsetWidth;hint.classList.add('on');}
+    const u=units[i-1];requestAnimationFrame(()=>{
+      const sc=story.closest('.card');
+      if(sc.scrollHeight>sc.clientHeight+2){const a=u[0],z=i<units.length?hint:u[u.length-1],want=Math.min(a.offsetTop-12,z.offsetTop+z.offsetHeight-sc.clientHeight+16);if(want>sc.scrollTop)sc.scrollTo({top:want,behavior:reduced()?'auto':'smooth'});}
+      else if(i<units.length){const r=hint.getBoundingClientRect();if(r.bottom>innerHeight)hint.scrollIntoView({block:'nearest',behavior:reduced()?'auto':'smooth'});}
+    });
+  };
+  stepFn=show;show();
+}
+document.addEventListener('keydown',e=>{if(!stepFn||e.target.matches('input,textarea'))return;if([' ','Enter','ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();stepFn();}});
+function renderCard(){
+  const c=$('card');const [st,ctl]=cardParts();
+  const anim=st!==lastStory;lastStory=st;stepFn=null;
+  const keep=anim?0:c.scrollTop,newCtl=ctl!==lastCtl;lastCtl=ctl;
+  c.innerHTML=`<div class="story">${st}</div><div class="controls${anim?' wait':''}">${ctl}</div>`;
+  c.scrollTop=keep;
+  const showCtl=()=>requestAnimationFrame(()=>{const k=c.querySelector('.controls');if(k&&c.scrollHeight>c.clientHeight+2){const want=Math.min(k.offsetTop-12,k.offsetTop+k.offsetHeight-c.clientHeight+20);if(want>c.scrollTop)c.scrollTo({top:want,behavior:reduced()?'auto':'smooth'});}});
+  if(!anim&&newCtl)showCtl();
+  if(anim){const controls=c.querySelector('.controls'),story=c.querySelector('.story');typeIn(story,()=>{controls.classList.remove('wait');requestAnimationFrame(()=>{if(c.scrollHeight>c.clientHeight+2){const want=Math.min(controls.offsetTop-12,controls.offsetTop+controls.offsetHeight-c.clientHeight+20);if(want>c.scrollTop)c.scrollTo({top:want,behavior:reduced()?'auto':'smooth'});}});const f=controls.querySelector('button,input,textarea');if(f&&S.stage!=='setup')f.focus({preventScroll:true});});}
+}
+
+/* ---------- timeline, chronicle, village ---------- */
+function renderTimeline(){
+  const cur=S.stage==='setup'?-1:S.stage==='end'||S.stage==='after'?ROUNDS.length:S.r;
+  $('timeline').innerHTML=SHORT.map((s,i)=>`<li class="${i<cur?'done':i===cur?'now':''}"${i===cur?' aria-current="step"':''}>${s}</li>`).join('');
+  $('sub').hidden=S.stage!=='setup';$('timeline').hidden=S.stage==='setup';
+}
+function renderLedger(){
+  const p=P();
+  $('ledger').innerHTML=S.log.length?`<ol>${S.log.map(e=>`<li><em>${e.era}.</em> ${e.l}</li>`).join('')}</ol>`:`<p style="margin:0 0 10px;color:var(--dim);font-size:16px">${pl(p.members,'person','people')} in the household, four strips of land, and rights on the common.</p>`;
+}
+function renderHH(){
+  const p=P(),alive=p.status==='dead'?0:p.members;
+  const figs=[...Array(5)].map((_,j)=>`<g opacity="${j<alive?1:.25}"><circle cx="${12+j*26}" cy="7" r="6" fill="#e9dfc2"/><path d="M${4+j*26} 29q0-13 8-13t8 13z" fill="#e9dfc2"/></g>`).join('');
+  const where=p.status==='dead'?'household ended':p.status==='london'?'in London':isLab(p)?'labouring, no land':p.status==='limbo'?'no land left':`${pl(p.tiles.length,'strip')}, ${p.enc?'enclosed':'common rights'}`;
+  $('hhbar').innerHTML=`<svg viewBox="0 0 132 30" role="img" aria-label="${alive} of 5 in the household">${figs}</svg><div><b>The ${esc(p.name)} family</b><span>${alive} of 5 in the household · ${where}</span></div>`;
+}
+function renderNews(){const nb=S.stage==='out'?newsBits():[];$('vnews').innerHTML=nb.length?`<b>This round:</b> ${nb.join(' ')}`:'';}
+function render(){renderMap();renderCard();renderTimeline();renderLedger();renderNews();renderHH();$('tools').hidden=S.stage!=='setup';}
+
+/* ---------- interactions ---------- */
+function tear(idxs,done){
+  const els=idxs.map(i=>$('land').querySelector(`.tile[data-i="${i}"]`)).filter(Boolean);
+  els.forEach((e,j)=>setTimeout(()=>e.classList.add('tear'),j*180));
+  const ms=reduced()?0:900+els.length*180;
+  setTimeout(done,ms);
+}
+let busy=false;
+function sellAt(i){
+  if(busy||!S.pend||S.pend.sell<=0)return;busy=true;
+  tear([i],()=>{playerSell(i);if(S.pend.sell>0)S.pend.sell--;busy=false;render();});
+}
+$('land').addEventListener('click',e=>{const t=e.target.closest('.tile.pick');if(t)sellAt(+t.dataset.i);});
+$('land').addEventListener('keydown',e=>{const t=e.target.closest('.tile.pick');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sellAt(+t.dataset.i);}});
+
+function rollDie(){
+  busy=true;const el=$('die'),b=document.querySelector('[data-a="roll"]');if(b)b.disabled=true;
+  const fin=()=>{S.roll=d6();busy=false;resolve();render();};
+  if(!el||reduced()){fin();return;}
+  let k=0;const tick=setInterval(()=>{const e2=$('die');if(e2){e2.outerHTML=dieHTML(d6(),'die');const e3=$('die');if(e3)e3.classList.toggle('spin',k%2===0);}if(++k>9){clearInterval(tick);fin();}},70);
+}
+const toCard=()=>{const c=$('card'),r=c.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)window.scrollTo({top:r.top+scrollY-12,behavior:reduced()?'auto':'smooth'});};
+$('card').addEventListener('input',e=>{if(e.target.id==='famname'){const v=e.target.value.trim();P().name=v||'Hobbs';renderLedger();renderMap();renderHH();}if(e.target.id==='reflect')S.reflect=e.target.value;});
+$('card').addEventListener('click',e=>{
+  if(stepFn&&!e.target.closest('button,input,textarea,label')){stepFn();return;}
+  const b=e.target.closest('button');if(!b||busy)return;
+  const rd=ROUNDS[S.r],p=P();
+  if(b.dataset.c){S.choice=b.dataset.c;const rows=rd.table&&rd.table(p,S.choice);if(rows){S.rows=rows;S.stage='roll';}else resolve();render();return;}
+  const a=b.dataset.a;
+  if(a==='begin'){S.r=0;startRound();render();toCard();}
+  else if(a==='roll')rollDie();
+  else if(a==='go'){resolve();render();}
+  else if(a==='auto'){sellAt(p.tiles.length-1);}
+  else if(a==='leave'){busy=true;tear(p.tiles.map((_,i)=>i),()=>{for(let i=p.tiles.length-1;i>=0;i--)playerSell(i);S.pend.all=false;S.pend.evict=false;busy=false;render();});}
+  else if(a==='stay'){p.status='lab';S.pend.place=false;S.log.push({era:'Then',l:'Stayed in the village to work for wages.'});render();}
+  else if(a==='tolondon'){p.status='london';S.pend.place=false;S.log.push({era:'Then',l:'Left for London.'});render();}
+  else if(a==='buy'){const sl=S.hh[S.offer.s];p.tiles.push(S.offer.tile);p.surplus=false;S.news.sold++;S.news.lines.unshift(`You bought a strip from ${the(sl)}.`);S.log.push({era:'Then',l:`Bought a strip from ${the(sl)}.`});S.offer=null;render();}
+  else if(a==='pass'){const sl=S.hh[S.offer.s];const bb=transfer(sl,S.offer.tile,null);S.news.lines.unshift(bb?`${Fam(sl)} sold a strip to ${the(bb)}.`:`${Fam(sl)} gave up a strip; it fell back to Sir Ralph as leasehold.`);S.offer=null;render();}
+  else if(a==='lease'){if(S.baron.length){p.tiles.push(S.baron.pop());S.log.push({era:'Then',l:'Took a lease on a strip from Sir Ralph.'});}S.lease=false;render();}
+  else if(a==='nolease'){S.lease=false;render();}
+  else if(a==='next'){next();render();toCard();}
+  else if(a==='ff'){fastForward();render();toCard();}
+  else if(a==='afterword'){S.stage='after';render();toCard();}
+  else if(a==='back'){S.stage='end';render();toCard();}
+  else if(a==='copy'){const t=S.reflect||'';try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';},()=>{b.textContent='Copy failed: select the text';});}catch(err){b.textContent='Copy failed: select the text';}}
+  else if(a==='again'){const art=S.art,nm=p.name;S=fresh();S.art=art;P().name=nm;prevSnap={};render();window.scrollTo({top:0,behavior:'smooth'});}
+});
+
+let armed=0;
+$('restart').addEventListener('click',e=>{const b=e.currentTarget;if(Date.now()-armed<3000){S=fresh();sample();prevSnap={};lastStory='';armed=0;b.textContent='Start over';render();}else{armed=Date.now();b.textContent='Click again to start over';setTimeout(()=>{b.textContent='Start over';},3000);}});
+
+/* drawing on the common */
+function pt(e){const pad=$('land').querySelector('.pad'),svg=$('land'),m=pad.getScreenCTM().inverse(),q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const r=q.matrixTransform(m);return [Math.max(0,Math.min(CW,r.x)),Math.max(0,Math.min(CH,r.y))];}
+const refreshArt=()=>{const g=$('artc');if(g)g.innerHTML=artC();};
+$('land').addEventListener('pointerdown',e=>{if(S.stage!=='setup'||!e.target.closest('.pad'))return;e.preventDefault();const q=pt(e);
+  if(tool.k==='stamp'){S.art.sp.push({k:'c',s:tool.s,x:q[0],y:q[1]});S.art.ord=(S.art.ord||[]).concat('sp');refreshArt();return;}
+  cur={k:'c',c:tool.c,p:[q]};S.art.st.push(cur);S.art.ord=(S.art.ord||[]).concat('st');$('land').setPointerCapture(e.pointerId);refreshArt();});
+$('land').addEventListener('pointermove',e=>{if(!cur)return;const q=pt(e),l=cur.p[cur.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>1.5){cur.p.push(q);refreshArt();}});
+const end=()=>{if(cur&&cur.p.length===1)cur.p.push([cur.p[0][0]+.5,cur.p[0][1]+.5]);cur=null;refreshArt();};
+$('land').addEventListener('pointerup',end);$('land').addEventListener('pointercancel',end);
+$('undo').addEventListener('click',()=>{const o=S.art.ord||[];const t=o.pop();if(t==='sp')S.art.sp.pop();else if(t==='st')S.art.st.pop();refreshArt();});
+$('clear').addEventListener('click',()=>{S.art={st:[],sp:[],ord:[]};refreshArt();});
+function setTool(t){tool=t;document.querySelectorAll('#pens .sw,#stamps .stb').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===(t.k==='pen'?t.c:t.s))));}
+$('pens').innerHTML=PENS.map(([c,n])=>`<button class="sw" type="button" style="--c:${c}" data-k="${c}" aria-label="${n} pen" aria-pressed="false"></button>`).join(' ');
+$('stamps').innerHTML=STAMPS.map(s=>`<button class="stb" type="button" data-k="${s}" aria-label="Stamp: ${s}" aria-pressed="false"><svg viewBox="-23 -23 46 46"><use href="#st-${s}"/></svg></button>`).join(' ');
+$('pens').addEventListener('click',e=>{const b=e.target.closest('.sw');if(b)setTool({k:'pen',c:b.dataset.k});});
+$('stamps').addEventListener('click',e=>{const b=e.target.closest('.stb');if(b)setTool({k:'stamp',s:b.dataset.k});});
+
+/* a sample sketch so the common opens mid-use */
+function sample(){S.art.sp=[{k:'c',s:'cow',x:150,y:150},{k:'c',s:'goose',x:300,y:236},{k:'c',s:'goose',x:330,y:250},{k:'c',s:'wood',x:470,y:120},{k:'c',s:'reeds',x:400,y:290}];
+  S.art.st=[{k:'c',c:'#2b2219',p:[[120,190],[160,196],[200,192],[240,200]]}];S.art.ord=['sp','sp','sp','sp','sp','st'];}
+
+function start(data){
+  S=data&&data.hh?data:fresh();
+  if(!(data&&data.hh)||S.art.st.concat(S.art.sp).some(s=>s.k!=='c'))sample();
+  setTool(tool);render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
